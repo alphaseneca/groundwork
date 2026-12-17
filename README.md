@@ -25,8 +25,7 @@ of them patch core code.
 - Print labels with the **Item Barcode Sticker** (HTML) or **Item Barcode Sticker Raw** (TSPL label printer commands) Print Format, both `60 mm × 40 mm`: item name, barcode, item code and selling price on the left; on the right a **Technical Support** QR code.
 - The selling price is the Item's Standard Selling Rate, else its selling Item Price (the Selling Settings price list first), in that price's currency.
 - The QR code is a contact card (vCard) that a phone saves as a contact. It holds only the default company's name and phone numbers (the Company's **Phone No.** and the **Phone** of its primary company Address), so the code stays coarse enough to scan at a glance.
-- **Item Barcode Sticker CPCL**, **Item Barcode Sticker ZPL** and **Item Barcode Sticker EPL** are the same sticker for printers of those languages. The EPL sticker has no QR code: Zebra's EPL guide offers QR only on Japanese printer models.
-- The Raw (TSPL), CPCL, ZPL and EPL formats are installed only while Printer Integration is installed: it writes the printer commands and sends them to the label printer.
+- The Raw (TSPL) format is installed only while Printer Integration is installed: it writes the printer commands and sends them to the label printer.
 
 ## 80 mm receipts
 
