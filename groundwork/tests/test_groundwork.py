@@ -106,7 +106,7 @@ class TestHrMasters(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Designation", "HR Officer", "description"), "Edited by HR")
 
 
-class TestItemBarcodeAndSticker(IntegrationTestCase):
+class TestItemBarcode(IntegrationTestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 
@@ -124,7 +124,7 @@ class TestItemBarcodeAndSticker(IntegrationTestCase):
 		return frappe.get_doc(
 			{
 				"doctype": "Item",
-				"item_name": fields.pop("item_name", "_Test Groundwork Sticker Item"),
+				"item_name": fields.pop("item_name", "_Test Groundwork Barcode Item"),
 				"item_group": fields.pop("item_group", self._item_group()),
 				"stock_uom": fields.pop("stock_uom", "Nos"),
 				"is_stock_item": 0,
@@ -171,95 +171,10 @@ class TestItemBarcodeAndSticker(IntegrationTestCase):
 	def test_item_code_used_as_another_items_barcode_is_not_added(self):
 		from groundwork.item_barcodes import sync_item_barcode
 
+		self._enable_item_naming_series()
 		self._make_item(barcodes=[{"barcode": "_TEST-GW-SHARED-1"}])
 		item = frappe.new_doc("Item")
 		item.item_code = "_TEST-GW-SHARED-1"
 		sync_item_barcode(item)
 		# ERPNext's duplicate check has already run, so adding it would fail on the unique key.
 		self.assertEqual(item.barcodes, [])
-
-	def test_item_barcode_sticker_60x40_print_format_and_xss_escaping(self):
-		if not frappe.db.exists("DocType", "Item"):
-			self.skipTest("ERPNext is not installed")
-		self._enable_item_naming_series()
-		xss_item = self._make_item(
-			item_name='Thermal Paste "Pro"',
-			standard_rate=350,
-		)
-		# Simulate raw DB HTML injection bypassing save-time sanitization to verify Jinja escaping.
-		xss_item.db_set("item_name", '<script>alert(1)</script>Thermal Paste "Pro"')
-
-		html = frappe.get_print("Item", xss_item.name, print_format="Item Barcode Sticker")
-		self.assertIn("60mm 40mm", html)
-		self.assertIn(f'data-barcode-value="{xss_item.item_code}"', html)
-		self.assertNotIn("<script>alert(1)</script>", html)
-		self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
-		self.assertIn(f'<div class="item-code">{xss_item.item_code}</div>', html)
-		self.assertIn("<svg", html.split('<div class="contact">', 1)[1])
-		self.assertIn("Technical Support", html)
-
-		# Deleting the Item Barcode child row still prints item_code cleanly as fallback.
-		xss_item.barcodes = []
-		xss_item.save(ignore_permissions=True)
-		fallback_html = frappe.get_print("Item", xss_item.name, print_format="Item Barcode Sticker")
-		self.assertIn(f'data-barcode-value="{xss_item.item_code}"', fallback_html)
-
-		if "printer_integration" not in frappe.get_installed_apps():
-			self.assertFalse(frappe.db.exists("Print Format", "Item Barcode Sticker TSPL"))
-			return
-
-		from frappe.www.printview import get_rendered_raw_commands
-
-		raw_pf = frappe.get_doc("Print Format", "Item Barcode Sticker TSPL")
-		self.assertEqual(raw_pf.raw_printing, 1)
-		self.assertEqual(raw_pf.doc_type, "Item")
-		tspl = get_rendered_raw_commands(
-			doc="Item",
-			name=xss_item.name,
-			print_format="Item Barcode Sticker TSPL",
-		)["raw_commands"]
-		self.assertIn("SIZE 60 mm,40 mm\r\nGAP 3 mm,0 mm\r\n", tspl)
-		self.assertIn(f'"{xss_item.item_code}"', tspl)
-		self.assertIn("350.00", tspl)
-		self.assertIn('M2,"BEGIN:VCARD\r\nVERSION:3.0\r\n', tspl)
-		self.assertIn('"Technical"', tspl)
-		self.assertIn("PRINT 1\r\n", tspl)
-
-		# Item with standard_rate=0 falls back to its selling Item Price.
-		priced_item = self._make_item(item_name="Sticker Priced Item", standard_rate=0)
-		price_list = frappe.db.get_single_value(
-			"Selling Settings", "selling_price_list"
-		) or frappe.db.get_value("Price List", {"selling": 1}, "name")
-		if price_list:
-			frappe.get_doc(
-				{
-					"doctype": "Item Price",
-					"item_code": priced_item.item_code,
-					"price_list": price_list,
-					"price_list_rate": 2200,
-					"selling": 1,
-				}
-			).insert(ignore_permissions=True)
-			priced_tspl = get_rendered_raw_commands(
-				doc="Item",
-				name=priced_item.name,
-				print_format="Item Barcode Sticker TSPL",
-			)["raw_commands"]
-			self.assertIn("2,200.00", priced_tspl)
-			priced_html = frappe.get_print("Item", priced_item.name, print_format="Item Barcode Sticker")
-			self.assertIn("2,200.00", priced_html)
-
-
-class TestCompanyContact(IntegrationTestCase):
-	def test_vcard_escapes_values(self):
-		from groundwork.company_contact import make_vcard
-
-		contact = frappe._dict(name='Lab; "448", Ltd', phones=["9801234567", "01-5551234"])
-		vcard = make_vcard(contact)
-
-		self.assertEqual(
-			vcard,
-			"BEGIN:VCARD\r\nVERSION:3.0\r\n"
-			'N:Lab\\; "448"\\, Ltd;;;;\r\nFN:Lab\\; "448"\\, Ltd\r\n'
-			"TEL:9801234567\r\nTEL:01-5551234\r\nEND:VCARD",
-		)

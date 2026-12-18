@@ -1,10 +1,9 @@
 # Groundwork
 
 The shared base of this organisation's Frappe/ERPNext v16 site: workarounds for
-upstream defects, print formats (60×40 mm item barcode stickers, 80 mm receipts), and
-a seed command for HR master data. Groundwork has no DocTypes and no dependency on any
-other custom app. It requires ERPNext (Frappe installs it first when it is missing); HRMS is used
-when installed (Employee Grades).
+upstream defects and a seed command for HR master data. Groundwork has no DocTypes
+and no dependency on any other custom app. It requires ERPNext (Frappe installs it
+first when it is missing); HRMS is used when installed (Employee Grades).
 
 ## Workarounds
 
@@ -15,26 +14,21 @@ of them patch core code.
 |---|---|---|
 | Workspace sidebar duplicates | Deletes duplicate Workspace Sidebar Item rows after every migrate | Frappe deduplicates sidebar items on sync |
 | Item code barcode sync | Mirrors a newly inserted Item's `item_code` into `Item Barcode` when no barcode is set | Upstream adds `item_code` fallback to `scan_barcode()` |
+| POS Profile print formats | Lets a POS Profile choose Sales Invoice formats and offers the POS receipt on a POS Sales Invoice | ERPNext offers Sales Invoice formats for POS Sales Invoices |
 
-## Item Naming Series & 60×40 mm Barcode Stickers
+## Item barcodes
 
 - Incremental Item IDs and prefixes use ERPNext's native settings without core overrides:
   1. Set **Stock Settings → Item Naming By** to `Naming Series`.
   2. Configure series prefixes (default `STO-ITEM-.YYYY.-` or custom e.g. `ITM-.YY.-.####`) under **Document Naming Settings** for DocType `Item`.
-- On insert, `groundwork.item_barcodes.sync_item_barcode` automatically adds `item_code` as an `Item Barcode` row when empty so `scan_barcode()` and POS scanning work identically.
-- Print labels with the **Item Barcode Sticker** (HTML) or **Item Barcode Sticker TSPL** (TSPL label printer commands) Print Format, both `60 mm × 40 mm`: item name, barcode, item code and selling price on the left; on the right a **Technical Support** QR code.
-- The selling price is the Item's Standard Selling Rate, else its selling Item Price (the Selling Settings price list first), in that price's currency.
-- The QR code is a contact card (vCard) that a phone saves as a contact. It holds only the default company's name and phone numbers (the Company's **Phone No.** and the **Phone** of its primary company Address), so the code stays coarse enough to scan at a glance.
-- The TSPL format is installed only while Printer Integration is installed: it writes the printer commands and sends them to the label printer.
+- On insert, `groundwork.item_barcodes.sync_item_barcode` adds the `item_code` as an `Item Barcode` row when the Item has none, so `scan_barcode()` and POS scanning find it.
 
-## 80 mm receipts
+## POS receipts in the print view
 
-**POS Receipt 80mm** and **Sales Receipt 80mm** print POS and Sales Invoices on 80 mm
-receipt rolls from the browser. A POS Profile can pick either, for POS Invoice or Sales
-Invoice. Their printer command versions, **POS Receipt 80mm ESC POS** and **Sales Receipt 80mm ESC POS**, are
-installed only while Printer Integration is installed: it writes the ESC/POS commands and
-sends them to the receipt printer. Amounts use the Currency's symbol, or its code when the
-symbol is not ASCII (a thermal printer cannot print it).
+ERPNext lets a POS Profile choose only POS Invoice print formats, and its print view offers a Sales
+Invoice only Sales Invoice formats. Groundwork lets a POS Profile choose Sales Invoice formats too, and
+offers **POS Receipt 80mm ESC POS** on a POS Sales Invoice, so a receipt prints whichever invoice the
+POS makes.
 
 ## HR master data
 

@@ -43,7 +43,7 @@
 	frappe.meta.get_print_formats = function (doctype) {
 		const formats = orig_get_formats.call(this, doctype) || [];
 		if (doctype === "Sales Invoice") {
-			for (const extra of ["POS Receipt 80mm ESC POS", "POS Receipt 80mm"]) {
+			for (const extra of ["POS Receipt 80mm ESC POS"]) {
 				if (locals[":Print Format"]?.[extra] && !formats.includes(extra)) {
 					formats.push(extra);
 				}

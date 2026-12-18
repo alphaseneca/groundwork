@@ -8,27 +8,7 @@ def before_tests():
 	frappe.set_user("Administrator")
 	if not frappe.get_list("Company"):
 		_complete_setup()
-	_make_receipt_records()
 	frappe.db.commit()  # nosemgrep: frappe-manual-commit
-
-
-def _make_receipt_records():
-	"""The receipt tests print a real invoice, so they need a Customer and an Item."""
-	if not frappe.db.exists("Customer", "_Test Receipt Customer"):
-		frappe.get_doc(
-			{"doctype": "Customer", "customer_name": "_Test Receipt Customer", "customer_type": "Individual"}
-		).insert(ignore_permissions=True)
-	if not frappe.db.exists("Item", "_Test Receipt Item"):
-		frappe.get_doc(
-			{
-				"doctype": "Item",
-				"item_code": "_Test Receipt Item",
-				"item_group": frappe.get_all("Item Group", filters={"is_group": 0}, pluck="name", limit=1)[0],
-				"stock_uom": "Nos",
-				"is_stock_item": 0,
-				"is_sales_item": 1,
-			}
-		).insert(ignore_permissions=True)
 
 
 def _complete_setup():
