@@ -4,7 +4,6 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 
-
 class TestHrMasters(IntegrationTestCase):
 	def test_make_hr_masters_skips_missing_doctypes(self):
 		from groundwork.hr_masters import make_hr_masters

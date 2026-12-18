@@ -9,6 +9,4 @@ app_license = "gpl-3.0"
 required_apps = ["erpnext"]
 
 
-
-
 before_tests = "groundwork.tests.utils.before_tests"
