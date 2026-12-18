@@ -66,8 +66,8 @@ class TestPosReceipts(IntegrationTestCase):
 			"Sales Receipt 80mm": ("Sales Invoice", 0, "Receipt 80 mm"),
 		}
 		raw = {
-			"POS Receipt 80mm Raw": ("POS Invoice", 1, "Receipt 80 mm"),
-			"Sales Receipt 80mm Raw": ("Sales Invoice", 1, "Receipt 80 mm"),
+			"POS Receipt 80mm ESC POS": ("POS Invoice", 1, "Receipt 80 mm"),
+			"Sales Receipt 80mm ESC POS": ("Sales Invoice", 1, "Receipt 80 mm"),
 		}
 		if _printer_integration_installed():
 			expected.update(raw)
@@ -124,7 +124,7 @@ class TestPosReceipts(IntegrationTestCase):
 		)
 		doc.name = "SINV-MOCK-0001"
 		doc_dict = doc.as_dict()
-		for fmt in ("Sales Receipt 80mm Raw", "POS Receipt 80mm Raw"):
+		for fmt in ("Sales Receipt 80mm ESC POS", "POS Receipt 80mm ESC POS"):
 			res = get_rendered_raw_commands(doc=doc_dict, print_format=fmt)
 			self.assertTrue(res["raw_commands"].startswith("\x1b@"), fmt)
 			self.assertIn("SINV-MOCK-0001", res["raw_commands"], fmt)

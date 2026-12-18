@@ -1,5 +1,5 @@
 """Mirror new Item codes into Item Barcode, and the 60x40 mm item sticker: values for the HTML format
-and the label for Printer Integration's Raw format."""
+and the label for Printer Integration's printer command format."""
 
 import frappe
 from frappe import _

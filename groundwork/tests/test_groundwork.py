@@ -205,18 +205,18 @@ class TestItemBarcodeAndSticker(IntegrationTestCase):
 		self.assertIn(f'data-barcode-value="{xss_item.item_code}"', fallback_html)
 
 		if "printer_integration" not in frappe.get_installed_apps():
-			self.assertFalse(frappe.db.exists("Print Format", "Item Barcode Sticker Raw"))
+			self.assertFalse(frappe.db.exists("Print Format", "Item Barcode Sticker TSPL"))
 			return
 
 		from frappe.www.printview import get_rendered_raw_commands
 
-		raw_pf = frappe.get_doc("Print Format", "Item Barcode Sticker Raw")
+		raw_pf = frappe.get_doc("Print Format", "Item Barcode Sticker TSPL")
 		self.assertEqual(raw_pf.raw_printing, 1)
 		self.assertEqual(raw_pf.doc_type, "Item")
 		tspl = get_rendered_raw_commands(
 			doc="Item",
 			name=xss_item.name,
-			print_format="Item Barcode Sticker Raw",
+			print_format="Item Barcode Sticker TSPL",
 		)["raw_commands"]
 		self.assertIn("SIZE 60 mm,40 mm\r\nGAP 3 mm,0 mm\r\n", tspl)
 		self.assertIn(f'"{xss_item.item_code}"', tspl)
@@ -243,7 +243,7 @@ class TestItemBarcodeAndSticker(IntegrationTestCase):
 			priced_tspl = get_rendered_raw_commands(
 				doc="Item",
 				name=priced_item.name,
-				print_format="Item Barcode Sticker Raw",
+				print_format="Item Barcode Sticker TSPL",
 			)["raw_commands"]
 			self.assertIn("2,200.00", priced_tspl)
 			priced_html = frappe.get_print("Item", priced_item.name, print_format="Item Barcode Sticker")

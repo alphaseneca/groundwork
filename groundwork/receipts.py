@@ -1,5 +1,5 @@
 """The 80 mm receipt of a POS or Sales Invoice: HTML for the browser, blocks for Printer Integration's
-Raw format."""
+printer command format."""
 
 import frappe
 from frappe import _

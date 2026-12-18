@@ -9,7 +9,7 @@ app_license = "gpl-3.0"
 required_apps = ["erpnext"]
 
 page_js = {
-	"print": "public/js/print_raw_pos.js",
+	"print": "public/js/pos_receipt_print_view.js",
 }
 
 doctype_js = {
@@ -31,8 +31,8 @@ jinja = {
 	]
 }
 
-# Raw formats render with Printer Integration's Jinja methods; it installs them while it is installed.
-printer_integration_raw_print_formats = ["groundwork/raw_print_format"]
+# Printer command formats render with Printer Integration's Jinja methods; it installs them while it is installed.
+printer_integration_command_print_formats = ["groundwork/command_print_format"]
 
 after_migrate = ["groundwork.upstream.workspace_sidebar.remove_duplicate_items"]
 before_tests = "groundwork.tests.utils.before_tests"

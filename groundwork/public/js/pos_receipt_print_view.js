@@ -1,4 +1,4 @@
-// Ensure POS Sales Invoices whose POS Profile uses a POS Invoice print format (e.g. POS Receipt 80mm Raw)
+// Ensure POS Sales Invoices whose POS Profile uses a POS Invoice print format (e.g. POS Receipt 80mm ESC POS)
 // still work cleanly inside Frappe's Print View and Raw Printing Setting dialog.
 (() => {
 	const PrintView = frappe.ui.form.PrintView;
@@ -43,7 +43,7 @@
 	frappe.meta.get_print_formats = function (doctype) {
 		const formats = orig_get_formats.call(this, doctype) || [];
 		if (doctype === "Sales Invoice") {
-			for (const extra of ["POS Receipt 80mm Raw", "POS Receipt 80mm"]) {
+			for (const extra of ["POS Receipt 80mm ESC POS", "POS Receipt 80mm"]) {
 				if (locals[":Print Format"]?.[extra] && !formats.includes(extra)) {
 					formats.push(extra);
 				}

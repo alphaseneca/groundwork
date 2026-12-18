@@ -22,16 +22,16 @@ of them patch core code.
   1. Set **Stock Settings → Item Naming By** to `Naming Series`.
   2. Configure series prefixes (default `STO-ITEM-.YYYY.-` or custom e.g. `ITM-.YY.-.####`) under **Document Naming Settings** for DocType `Item`.
 - On insert, `groundwork.item_barcodes.sync_item_barcode` automatically adds `item_code` as an `Item Barcode` row when empty so `scan_barcode()` and POS scanning work identically.
-- Print labels with the **Item Barcode Sticker** (HTML) or **Item Barcode Sticker Raw** (TSPL label printer commands) Print Format, both `60 mm × 40 mm`: item name, barcode, item code and selling price on the left; on the right a **Technical Support** QR code.
+- Print labels with the **Item Barcode Sticker** (HTML) or **Item Barcode Sticker TSPL** (TSPL label printer commands) Print Format, both `60 mm × 40 mm`: item name, barcode, item code and selling price on the left; on the right a **Technical Support** QR code.
 - The selling price is the Item's Standard Selling Rate, else its selling Item Price (the Selling Settings price list first), in that price's currency.
 - The QR code is a contact card (vCard) that a phone saves as a contact. It holds only the default company's name and phone numbers (the Company's **Phone No.** and the **Phone** of its primary company Address), so the code stays coarse enough to scan at a glance.
-- The Raw (TSPL) format is installed only while Printer Integration is installed: it writes the printer commands and sends them to the label printer.
+- The TSPL format is installed only while Printer Integration is installed: it writes the printer commands and sends them to the label printer.
 
 ## 80 mm receipts
 
 **POS Receipt 80mm** and **Sales Receipt 80mm** print POS and Sales Invoices on 80 mm
 receipt rolls from the browser. A POS Profile can pick either, for POS Invoice or Sales
-Invoice. Their Raw versions, **POS Receipt 80mm Raw** and **Sales Receipt 80mm Raw**, are
+Invoice. Their printer command versions, **POS Receipt 80mm ESC POS** and **Sales Receipt 80mm ESC POS**, are
 installed only while Printer Integration is installed: it writes the ESC/POS commands and
 sends them to the receipt printer. Amounts use the Currency's symbol, or its code when the
 symbol is not ASCII (a thermal printer cannot print it).
