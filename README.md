@@ -1,9 +1,9 @@
 # Groundwork
 
 HR master data for this organisation's Frappe/ERPNext v16 site (its Employee Grades and
-Designations, seeded by one command), and Item Codes as barcodes. Groundwork has no DocTypes and no dependency on any other
-custom app. It requires ERPNext (Frappe installs it first when it is missing); HRMS is used when
-installed (Employee Grades).
+Designations, seeded by one command), and Item Codes as barcodes. Groundwork has no DocTypes and
+no dependency on any other custom app. It requires ERPNext (Frappe installs it first when it is
+missing); HRMS is used when installed (Employee Grades).
 
 ## HR master data
 
